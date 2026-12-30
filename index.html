@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kenali Huruf Hijaiyah - Kindy Klub</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Quicksand & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            quicksand: ['Quicksand', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            jet: '#111111',
+            magenta: '#FF3EB5',
+            citrus: '#FFC93C',
+            lilac: '#D6C2FF',
+            lilacSoft: '#F6F1FF',
+            lilacLight: '#EFE7FE'
+          },
+          boxShadow: {
+            'bubbly': '0 8px 0 #111111',
+            'bubbly-sm': '0 5px 0 #111111',
+            'bubbly-active': '0 0px 0 #111111',
+            'card': '0 12px 0 #D6C2FF',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Quicksand', sans-serif;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Paparan Huruf Arab Yang Kemas & Tidak Terkeluar */
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+      transform: translateY(-4px);
+    }
+
+    /* Sempadan Bergaya Doodle (Hand-Drawn / Wobbly Sketch Borders) */
+    .doodle-card {
+      border: 3.5px solid #111111;
+      border-radius: 34px 22px 32px 24px / 22px 35px 24px 30px;
+      box-shadow: 5px 6px 0 #111111;
+    }
+
+    .doodle-box {
+      border: 3px solid #111111;
+      border-radius: 22px 16px 20px 18px / 18px 22px 16px 20px;
+      box-shadow: 3px 4px 0 #111111;
+    }
+
+    .doodle-badge {
+      border: 2.5px solid #111111;
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      box-shadow: 3px 3px 0 #111111;
+    }
+
+    .doodle-inner {
+      border: 3px solid #111111;
+      border-radius: 26px 30px 22px 28px / 28px 22px 30px 24px;
+    }
+
+    /* Butang Bergaya Doodle 3D */
+    .doodle-btn {
+      border: 3px solid #111111;
+      border-radius: 20px 15px 18px 16px / 16px 18px 15px 20px;
+      box-shadow: 0 5px 0 #111111;
+      transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+    .doodle-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #111111 !important;
+    }
+
+    /* Animasi getar comel apabila salah */
+    @keyframes wiggle-shake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-9px) rotate(-2deg); }
+      40% { transform: translateX(9px) rotate(2deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+    .shake-anim {
+      animation: wiggle-shake 0.45s ease-in-out;
+    }
+
+    /* Animasi pop gembira apabila jawapan betul */
+    @keyframes happy-bounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12) translateY(-6px); }
+      65% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .bounce-win {
+      animation: happy-bounce 0.5s ease-in-out;
+    }
+
+    /* Corak titik-titik comel (polka dot) latar belakang */
+    .bg-polka {
+      background-image: radial-gradient(#D6C2FF 18%, transparent 18%);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-lilacSoft text-jet min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+  <!-- Latar Belakang Gelembung Warna Palette -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-polka opacity-40"></div>
+  <div class="fixed -top-16 -left-16 w-60 h-60 bg-citrus/30 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed top-1/2 -right-20 w-72 h-72 bg-magenta/20 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed -bottom-16 left-1/3 w-64 h-64 bg-lilac rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Kanvas Konfeti Animasi -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- ================= BAR HEADER KINDY KLUB ================= -->
+  <header class="relative z-10 w-full max-w-md mx-auto pt-4 px-4 flex justify-between items-center">
+    <!-- Lencana Jenama Kindy Klub Bersama Ikon Sparkle Doodle SVG -->
+    <div class="flex items-center gap-2 bg-white px-3.5 py-1.5 doodle-badge">
+      <svg class="w-5 h-5 text-citrus flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 C12 7, 16 11, 21 12 C16 13, 12 17, 12 22 C12 17, 8 13, 3 12 C8 11, 12 7, 12 2 Z" />
+      </svg>
+      <span class="font-extrabold text-base tracking-wide text-jet">Kindy Klub</span>
+    </div>
+
+    <!-- Bahagian Kanan: Butang Tukar Bahasa (BM / EN) & Butang Audio -->
+    <div class="flex items-center gap-2">
+      <!-- Butang Penukar Bahasa Dwibahasa Bergaya Doodle -->
+      <button id="lang-btn" onclick="toggleLanguage()" class="doodle-btn bg-white px-2.5 py-1.5 flex items-center gap-1.5 text-xs font-black text-jet hover:brightness-105 active:translate-y-1" aria-label="Tukar Bahasa / Switch Language">
+        <!-- SVG Doodle Globe / Bahasa -->
+        <svg class="w-4 h-4 text-magenta flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" fill="#D6C2FF" />
+          <path d="M3.6 9h16.8" />
+          <path d="M3.6 15h16.8" />
+          <path d="M12 3a14 14 0 0 1 0 18" />
+          <path d="M12 3a14 14 0 0 0 0 18" />
+        </svg>
+        <span id="lang-indicator" class="font-extrabold tracking-wider"><span class="text-magenta font-black">BM</span> | EN</span>
+      </button>
+
+      <!-- Butang Kawalan Audio Comel Dengan Ikon Pembesar Suara Lakaran SVG -->
+      <button id="sound-btn" onclick="toggleAudio()" class="doodle-btn bg-citrus p-2.5 flex items-center justify-center text-jet hover:brightness-105 active:translate-y-1" aria-label="Kawalan Bunyi">
+        <span id="sound-icon" class="flex items-center justify-center">
+          <!-- SVG Speaker Doodle Hidup -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10v4c0 .6.4 1 1 1h3l5 4V5L7 9H4c-.6 0-1 .4-1 1z" fill="#FFC93C" />
+            <path d="M16 8c1.3 1.2 2 2.8 2 4s-.7 2.8-2 4" />
+            <path d="M19 5c2.3 2.1 3.5 4.8 3.5 7s-1.2 4.9-3.5 7" />
+          </svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= KANDUNGAN UTAMA ================= -->
+  <main class="relative z-10 flex-grow flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+
+      <!-- ================= 1. HALAMAN UTAMA / ARAHAN & CARA BERMAIN ================= -->
+      <section id="screen-intro" class="bg-white doodle-card p-6 sm:p-7 text-center relative overflow-hidden transition-all">
+        <!-- Reben Hiasan Atas Bersama Balon Doodle SVG -->
+        <div class="inline-flex items-center gap-1.5 bg-lilac text-jet font-bold text-xs uppercase px-3 py-1 doodle-badge mb-3">
+          <svg class="w-4 h-4 text-magenta flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C7.5 2 4 5.5 4 10c0 4.2 3.2 7.7 7.2 8l-.7 2.5h3l-.7-2.5c4-.3 7.2-3.8 7.2-8 0-4.5-3.5-8-8-8z"/>
+            <path d="M12 20.5c-.5 1-1.5 1.5-1.5 2.5s1 1 1 1" fill="none"/>
+            <ellipse cx="9" cy="7" rx="1.5" ry="3" fill="#ffffff" fill-opacity="0.6" stroke="none" transform="rotate(-25 9 7)"/>
+          </svg>
+          <span id="txt-badge-intro">Mini Game Prasekolah</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-jet mb-1 leading-tight tracking-wide">
+          <span id="txt-title-prefix">Kenali Huruf</span> <br>
+          <span id="txt-title-highlight" class="text-magenta relative inline-block">
+            Hijaiyah!
+            <!-- Lakaran Garisan Doodle Beralun Di Bawah Teks -->
+            <svg class="w-full h-2.5 text-citrus absolute -bottom-1 left-0" viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <path d="M2 9 C 25 1, 45 12, 70 4 C 85 -1, 95 8, 98 6" />
+            </svg>
+          </span>
+        </h1>
+        <p id="txt-intro-sub" class="text-xs sm:text-sm text-jet/80 font-semibold mb-5 mt-2">
+          Jom kenali dan sebut huruf bersama Kindy Klub!
+        </p>
+
+        <!-- KOTAK ARAHAN & CARA MAIN DENGAN BORDER DOODLE -->
+        <div class="bg-lilacSoft doodle-box p-4 mb-5 text-left">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b-2 border-jet/20">
+            <!-- Ikon Buku Doodle SVG -->
+            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="#D6C2FF" />
+              <line x1="8" y1="7" x2="16" y2="7" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+            <h2 id="txt-rules-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-jet">Arahan & Cara Bermain:</h2>
+          </div>
+
+          <div class="space-y-2.5 text-xs sm:text-sm font-semibold text-jet">
+            <!-- Langkah 1 -->
+            <div class="flex items-start gap-2.5">
+              <span class="flex-shrink-0 w-6 h-6 doodle-badge bg-citrus flex items-center justify-center font-extrabold text-xs">1</span>
+              <p id="txt-rule-1">Perhatikan huruf Arab yang muncul di dalam kad tengah.</p>
+            </div>
+            <!-- Langkah 2 -->
+            <div class="flex items-start gap-2.5">
+              <span class="flex-shrink-0 w-6 h-6 doodle-badge bg-magenta text-white flex items-center justify-center font-extrabold text-xs">2</span>
+              <p id="txt-rule-2">Pilih satu jawapan nama huruf yang betul antara 4 butang.</p>
+            </div>
+            <!-- Langkah 3 -->
+            <div class="flex items-start gap-2.5">
+              <span class="flex-shrink-0 w-6 h-6 doodle-badge bg-lilac flex items-center justify-center font-extrabold text-xs">3</span>
+              <p id="txt-rule-3">Pilih elok-elok ya! Kalau salah, soalan akan terus bertukar ke soalan seterusnya.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Butang Mula Main Bersama Roket Doodle SVG -->
+        <button onclick="startGame()" class="doodle-btn w-full py-3.5 bg-citrus hover:brightness-105 active:brightness-95 text-jet font-black text-lg tracking-wide flex items-center justify-center gap-2">
+          <span id="txt-btn-start">Jom Mula Main!</span>
+          <!-- Ikon Roket Lakaran SVG -->
+          <svg class="w-6 h-6 inline-block" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 16.5c-1.5 1.2-2 3.5-2 3.5s2.3-.5 3.5-2l1-1-2.5-2.5z" fill="#FF3EB5"/>
+            <path d="M15 4.5l4.5 4.5c1.5-2.5 1-6.5 1-6.5s-4-.5-6.5 1l1 1z" fill="#FFC93C"/>
+            <path d="M12 6c4-2 7.5-2.5 9-2.5s-.5 5-2.5 9l-7 7-6.5-6.5 7-7z" fill="#FFFFFF"/>
+            <circle cx="15" cy="9" r="1.5" fill="#111111"/>
+          </svg>
+        </button>
+      </section>
+
+      <!-- ================= 2. HALAMAN PERMAINAN (SOALAN) ================= -->
+      <section id="screen-game" class="hidden bg-white doodle-card p-5 sm:p-6 flex-col transition-all">
+        
+        <!-- Bar Status Soalan, Progress & Bintang Doodle -->
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <!-- Nombor Soalan -->
+          <div class="bg-lilac doodle-badge font-extrabold px-3 py-1 text-xs sm:text-sm text-jet">
+            <span id="txt-question-label">Soalan</span> <span id="question-number">1</span>/10
+          </div>
+
+          <!-- Bar Kemajuan Visual -->
+          <div class="flex-grow bg-lilacSoft doodle-box h-4 overflow-hidden p-0.5" style="box-shadow: none;">
+            <div id="progress-bar" class="bg-magenta h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+          </div>
+
+          <!-- Kutipan Bintang Doodle / Skor -->
+          <div class="bg-citrus doodle-badge font-extrabold px-2.5 py-1 text-xs sm:text-sm text-jet flex items-center gap-1.5">
+            <!-- Ikon Bintang Doodle SVG -->
+            <svg class="w-4 h-4 text-jet flex-shrink-0" viewBox="0 0 24 24" fill="#FFC93C" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.5 L14.8 8.2 L21 9.1 L16.5 13.4 L17.6 19.5 L12 16.5 L6.4 19.5 L7.5 13.4 L3 9.1 L9.2 8.2 Z" />
+            </svg>
+            <span id="current-score">0</span>
+          </div>
+        </div>
+
+        <!-- KAD UTAMA HURUF ARAB (Reka Bentuk Luas & Doodle Inner Border) -->
+        <div id="letter-card" class="bg-lilacSoft doodle-inner p-4 mb-3 flex flex-col items-center justify-center text-center transition-transform">
+          <span id="txt-card-prompt" class="text-[11px] sm:text-xs uppercase font-extrabold tracking-wider text-jet/70 mb-2">
+            Apakah Nama Huruf Ini?
+          </span>
+
+          <!-- Zon Huruf Hijaiyah -->
+          <div class="w-full h-36 sm:h-40 flex items-center justify-center overflow-visible">
+            <span id="arabic-letter" class="arabic-text text-8xl sm:text-9xl text-jet select-none drop-shadow-sm font-bold">
+              ح
+            </span>
+          </div>
+
+          <!-- Petunjuk Di Bawah Kad Bersama Ikon Tangan Doodle SVG -->
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-jet/70 mt-1">
+            <span id="txt-click-hint">Klik jawapan di bawah</span>
+            <svg class="w-4 h-4 text-magenta animate-bounce flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v13m0 0l-4-4m4 4l4-4" />
+              <path d="M5 21h14" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Kotak Maklum Balas (Feedback Toast) -->
+        <div id="feedback-box" class="h-11 mb-3 flex items-center justify-center font-extrabold text-sm sm:text-base transition-all opacity-0">
+          <span id="feedback-text">Hebat!</span>
+        </div>
+
+        <!-- 4 Butang Pilihan Jawapan Berwarna Tema -->
+        <div id="choices-container" class="grid grid-cols-2 gap-3">
+          <!-- Butang akan dijana oleh JavaScript mengikut palet 4 warna & gaya doodle -->
+        </div>
+
+      </section>
+
+      <!-- ================= 3. HALAMAN KEPUTUSAN / AKHIR ================= -->
+      <section id="screen-result" class="hidden bg-white doodle-card p-6 sm:p-7 text-center animate-pop">
+        
+        <!-- Ikon Trofi / Mahkota Lakaran Doodle SVG -->
+        <div id="result-icon-container" class="w-20 h-20 mx-auto mb-3 bg-citrus doodle-badge flex items-center justify-center text-jet">
+          <!-- SVG default trophy doodle -->
+          <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h12v6c0 3.3-2.7 6-6 6s-6-2.7-6-6V3z" fill="#FFC93C" />
+            <path d="M6 5H3.5a2 2 0 0 0-2 2v1c0 2 1.5 3.5 3.5 3.5h1" />
+            <path d="M18 5h2.5a2 2 0 0 1 2 2v1c0 2-1.5 3.5-3.5 3.5h-1" />
+            <path d="M12 15v4" />
+            <path d="M8 20.5h8" stroke-width="3" />
+          </svg>
+        </div>
+
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-jet mb-1">
+          Tahniah! Hebatnya!
+        </h2>
+        <p id="result-subtitle" class="text-jet/80 text-xs sm:text-sm font-semibold mb-5">
+          Adik berjaya menjawab semua 10 soalan Hijaiyah!
+        </p>
+
+        <!-- Kad Markah Keseluruhan Mengikut Gaya Doodle -->
+        <div class="bg-lilacSoft doodle-box p-4 sm:p-5 mb-5 text-center">
+          <p id="txt-score-label" class="text-xs font-extrabold text-jet uppercase tracking-wider mb-1">Markah Keseluruhan</p>
+          <div class="text-4xl sm:text-5xl font-black text-jet">
+            <span id="final-score">10</span><span class="text-2xl font-bold text-jet/50"> / 10</span>
+          </div>
+
+          <!-- Penarafan Bintang Lakaran Doodle SVG -->
+          <div id="star-rating" class="mt-3 flex justify-center items-center gap-2">
+            <!-- Dijana secara dinamik oleh JavaScript -->
+          </div>
+        </div>
+
+        <!-- Butang Main Semula Bersama Ikon Putar Doodle SVG -->
+        <button onclick="restartGame()" class="doodle-btn w-full py-3.5 bg-magenta hover:brightness-105 active:brightness-95 text-white font-black text-lg tracking-wide flex items-center justify-center gap-2">
+          <span id="txt-btn-restart">Main Semula</span>
+          <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4" />
+            <path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4" />
+          </svg>
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= FOOTER RASMI KINDY KLUB ================= -->
+  <footer class="relative z-10 py-3 px-4 text-center text-xs font-bold text-jet/90 bg-white/70 backdrop-blur-sm border-t-2 border-jet/10">
+    <p>Kindy Klub | All Rights Reserved</p>
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIK PERMAINAN ================= -->
+  <script>
+    /* ----------------------------------------------------
+       SISTEM DWIBAHASA (BAHASA MELAYU & ENGLISH)
+       ---------------------------------------------------- */
+    let currentLang = 'ms'; // Default: Bahasa Melayu
+
+    const I18N = {
+      ms: {
+        badgeIntro: "Mini Game Prasekolah",
+        titlePrefix: "Kenali Huruf",
+        titleHighlight: "Hijaiyah!",
+        introSub: "Jom kenali dan sebut huruf bersama Kindy Klub!",
+        rulesHeading: "Arahan & Cara Bermain:",
+        rule1: "Perhatikan huruf Arab yang muncul di dalam kad tengah.",
+        rule2: "Pilih satu jawapan nama huruf yang betul antara 4 butang.",
+        rule3: "Pilih elok-elok ya! Kalau salah, soalan akan terus bertukar ke soalan seterusnya.",
+        btnStart: "Jom Mula Main!",
+        questionLabel: "Soalan",
+        cardPrompt: "Apakah Nama Huruf Ini?",
+        clickHint: "Klik jawapan di bawah",
+        feedbackCorrect: "Hebat! Jawapan Tepat!",
+        feedbackWrong: "Kurang Tepat! Jawapannya ialah '{ans}'",
+        scoreLabel: "Markah Keseluruhan",
+        btnRestart: "Main Semula",
+        resultHighTitle: "Tahniah! Cemerlang!",
+        resultHighSub: "Wah, adik sangat pandai mengecam huruf Hijaiyah!",
+        resultMedTitle: "Hebat! Teruskan Usaha!",
+        resultMedSub: "Bagus sekali! Adik sudah kenal banyak huruf.",
+        resultLowTitle: "Bagus! Jom Berlatih Lagi!",
+        resultLowSub: "Jangan putus asa, jom main sekali lagi untuk dapat markah penuh!"
+      },
+      en: {
+        badgeIntro: "Preschool Mini Game",
+        titlePrefix: "Learn Arabic",
+        titleHighlight: "Hijaiyah!",
+        introSub: "Let's explore and learn Arabic letters with Kindy Klub!",
+        rulesHeading: "How to Play:",
+        rule1: "Look closely at the Arabic letter shown on the card.",
+        rule2: "Choose the correct letter name among the 4 buttons.",
+        rule3: "Pick carefully! If wrong, the game will automatically move to the next question.",
+        btnStart: "Let's Play Now!",
+        questionLabel: "Question",
+        cardPrompt: "What Is This Letter's Name?",
+        clickHint: "Click the answer below",
+        feedbackCorrect: "Awesome! That's Right!",
+        feedbackWrong: "Oops! The correct answer is '{ans}'",
+        scoreLabel: "Total Score",
+        btnRestart: "Play Again",
+        resultHighTitle: "Congratulations! Excellent!",
+        resultHighSub: "Wow, you are super good at recognizing Hijaiyah letters!",
+        resultMedTitle: "Great Job! Keep It Up!",
+        resultMedSub: "Well done! You know so many letters now.",
+        resultLowTitle: "Good Effort! Let's Practice Again!",
+        resultLowSub: "Don't give up, let's play again to score full marks!"
+      }
+    };
+
+    /* ----------------------------------------------------
+       SENARAI LENGKAP 30 HURUF HIJAIYAH (DARI ALIF SEHINGGA YA)
+       Mengikut Kurikulum KAFA / Prasekolah Malaysia
+       ---------------------------------------------------- */
+    const HIJAIYAH_DATA = [
+      { letter: 'ا', name_ms: 'Alif', name_en: 'Alif' },
+      { letter: 'ب', name_ms: 'Ba', name_en: 'Baa' },
+      { letter: 'ت', name_ms: 'Ta', name_en: 'Taa' },
+      { letter: 'ث', name_ms: 'Tsa', name_en: 'Thaa' },
+      { letter: 'ج', name_ms: 'Jim', name_en: 'Jeem' },
+      { letter: 'ح', name_ms: 'Ha', name_en: 'Haa' },
+      { letter: 'خ', name_ms: 'Kha', name_en: 'Khaa' },
+      { letter: 'د', name_ms: 'Dal', name_en: 'Daal' },
+      { letter: 'ذ', name_ms: 'Dzal', name_en: 'Dhaal' },
+      { letter: 'ر', name_ms: 'Ra', name_en: 'Raa' },
+      { letter: 'ز', name_ms: 'Zai', name_en: 'Zaay' },
+      { letter: 'س', name_ms: 'Sin', name_en: 'Seen' },
+      { letter: 'ش', name_ms: 'Syin', name_en: 'Sheen' },
+      { letter: 'ص', name_ms: 'Sod', name_en: 'Saad' },
+      { letter: 'ض', name_ms: 'Dhod', name_en: 'Daad' },
+      { letter: 'ط', name_ms: 'Tho', name_en: 'Taw' },
+      { letter: 'ظ', name_ms: 'Zho', name_en: 'Zhaw' },
+      { letter: 'ع', name_ms: 'Ain', name_en: 'Ayn' },
+      { letter: 'غ', name_ms: 'Ghain', name_en: 'Ghayn' },
+      { letter: 'ف', name_ms: 'Fa', name_en: 'Faa' },
+      { letter: 'ق', name_ms: 'Qaf', name_en: 'Qaaf' },
+      { letter: 'ك', name_ms: 'Kaf', name_en: 'Kaaf' },
+      { letter: 'ل', name_ms: 'Lam', name_en: 'Laam' },
+      { letter: 'م', name_ms: 'Mim', name_en: 'Meem' },
+      { letter: 'ن', name_ms: 'Nun', name_en: 'Noon' },
+      { letter: 'و', name_ms: 'Wau', name_en: 'Waaw' },
+      { letter: 'هـ', name_ms: 'Ha', name_en: 'Haa' },
+      { letter: 'لا', name_ms: 'Lam Alif', name_en: 'Lam Alif' },
+      { letter: 'ء', name_ms: 'Hamzah', name_en: 'Hamzah' },
+      { letter: 'ي', name_ms: 'Ya', name_en: 'Yaa' }
+    ];
+
+    /* ----------------------------------------------------
+       GAYA BUTANG PILIHAN (WARNA PALETTE RASMI SAHAJA)
+       #FF3EB5 (Magenta), #FFC93C (Citrus), #D6C2FF (Lilac)
+       ---------------------------------------------------- */
+    const CUTE_PALETTE_BUTTONS = [
+      { bg: 'bg-magenta', text: 'text-white' },
+      { bg: 'bg-citrus', text: 'text-jet' },
+      { bg: 'bg-lilac', text: 'text-jet' },
+      { bg: 'bg-white', text: 'text-jet' }
+    ];
+
+    const TOTAL_QUESTIONS = 10;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isQuestionLocked = false;
+    let soundEnabled = true;
+
+    /* ----------------------------------------------------
+       IKON-IKON DOODLE SVG BERSESUAIAN
+       ---------------------------------------------------- */
+    const SPEAKER_ON_SVG = `
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10v4c0 .6.4 1 1 1h3l5 4V5L7 9H4c-.6 0-1 .4-1 1z" fill="#FFC93C" />
+        <path d="M16 8c1.3 1.2 2 2.8 2 4s-.7 2.8-2 4" />
+        <path d="M19 5c2.3 2.1 3.5 4.8 3.5 7s-1.2 4.9-3.5 7" />
+      </svg>
+    `;
+
+    const SPEAKER_OFF_SVG = `
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10v4c0 .6.4 1 1 1h3l5 4V5L7 9H4c-.6 0-1 .4-1 1z" fill="#E5E7EB" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+      </svg>
+    `;
+
+    function getDoodleStarSvg(filled = true, size = "w-7 h-7") {
+      const fillVal = filled ? "#FFC93C" : "none";
+      return `
+        <svg class="${size} inline-block" viewBox="0 0 24 24" fill="${fillVal}" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5 L14.8 8.2 L21 9.1 L16.5 13.4 L17.6 19.5 L12 16.5 L6.4 19.5 L7.5 13.4 L3 9.1 L9.2 8.2 Z" />
+        </svg>
+      `;
+    }
+
+    /* ----------------------------------------------------
+       FUNGSI TUKAR BAHASA
+       ---------------------------------------------------- */
+    function toggleLanguage() {
+      playClickSound();
+      currentLang = (currentLang === 'ms') ? 'en' : 'ms';
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const t = I18N[currentLang];
+      const indicator = document.getElementById('lang-indicator');
+
+      if (currentLang === 'ms') {
+        indicator.innerHTML = `<span class="text-magenta font-black">BM</span> | EN`;
+      } else {
+        indicator.innerHTML = `BM | <span class="text-magenta font-black">EN</span>`;
+      }
+
+      // Halaman Pengenalan
+      document.getElementById('txt-badge-intro').textContent = t.badgeIntro;
+      document.getElementById('txt-title-prefix').textContent = t.titlePrefix;
+      document.getElementById('txt-title-highlight').firstChild.textContent = t.titleHighlight;
+      document.getElementById('txt-intro-sub').textContent = t.introSub;
+      document.getElementById('txt-rules-heading').textContent = t.rulesHeading;
+      document.getElementById('txt-rule-1').textContent = t.rule1;
+      document.getElementById('txt-rule-2').textContent = t.rule2;
+      document.getElementById('txt-rule-3').textContent = t.rule3;
+      document.getElementById('txt-btn-start').textContent = t.btnStart;
+
+      // Halaman Permainan
+      document.getElementById('txt-question-label').textContent = t.questionLabel;
+      document.getElementById('txt-card-prompt').textContent = t.cardPrompt;
+      document.getElementById('txt-click-hint').textContent = t.clickHint;
+
+      // Halaman Keputusan
+      document.getElementById('txt-score-label').textContent = t.scoreLabel;
+      document.getElementById('txt-btn-restart').textContent = t.btnRestart;
+
+      // Jika permainan sedang aktif dan belum tamat, kemas kini pilihan jawapan semasa
+      const gameScreen = document.getElementById('screen-game');
+      if (!gameScreen.classList.contains('hidden') && currentQuestions.length > 0 && currentIndex < currentQuestions.length) {
+        renderChoiceButtons();
+      }
+
+      // Jika di halaman keputusan, kemas kini teks keputusan
+      const resultScreen = document.getElementById('screen-result');
+      if (!resultScreen.classList.contains('hidden')) {
+        updateResultTexts();
+      }
+    }
+
+    /* ----------------------------------------------------
+       SISTEM AUDIO SYNTHESIZER MESRA KANAK-KANAK
+       ---------------------------------------------------- */
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').innerHTML = soundEnabled ? SPEAKER_ON_SVG : SPEAKER_OFF_SVG;
+    }
+
+    // Bunyi Menang Riang (Melodi Bubbly)
+    function playCorrectSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const frequencies = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      frequencies.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        
+        const startTime = audioCtx.currentTime + idx * 0.07;
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.23);
+      });
+    }
+
+    // Bunyi Salah Lembut
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(130, audioCtx.currentTime + 0.25);
+
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.26);
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.06);
+    }
+
+    /* ----------------------------------------------------
+       LOGIK PERMAINAN & SOALAN
+       ---------------------------------------------------- */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateQuestions() {
+      // Kocok kesemua 30 huruf dan pilih 10 soalan tanpa ulangan
+      const shuffled = shuffleArray(HIJAIYAH_DATA);
+      const chosen = shuffled.slice(0, TOTAL_QUESTIONS);
+
+      return chosen.map(item => {
+        // Ambil 3 pilihan pengecoh secara rawak
+        const distractors = HIJAIYAH_DATA.filter(d => d.letter !== item.letter);
+        const randomDistractors = shuffleArray(distractors).slice(0, 3);
+        const optionItems = shuffleArray([item, ...randomDistractors]);
+
+        return {
+          letter: item.letter,
+          correctItem: item,
+          optionItems: optionItems
+        };
+      });
+    }
+
+    function startGame() {
+      playClickSound();
+      currentQuestions = generateQuestions();
+      currentIndex = 0;
+      score = 0;
+
+      document.getElementById('screen-intro').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      
+      const gameScreen = document.getElementById('screen-game');
+      gameScreen.classList.remove('hidden');
+      gameScreen.classList.add('flex');
+
+      loadCurrentQuestion();
+    }
+
+    function loadCurrentQuestion() {
+      isQuestionLocked = false;
+      const q = currentQuestions[currentIndex];
+
+      // Kemas kini nombor soalan, markah & progress bar
+      document.getElementById('question-number').textContent = currentIndex + 1;
+      document.getElementById('current-score').textContent = score;
+      document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+
+      // Paparan huruf Hijaiyah
+      document.getElementById('arabic-letter').textContent = q.letter;
+
+      // Reset maklum balas & animasi kad
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.className = "h-11 mb-3 flex items-center justify-center font-extrabold text-sm sm:text-base transition-all opacity-0";
+      feedbackBox.innerHTML = '';
+
+      const card = document.getElementById('letter-card');
+      card.classList.remove('bounce-win', 'shake-anim');
+
+      // Jana 4 butang jawapan
+      renderChoiceButtons();
+    }
+
+    function renderChoiceButtons() {
+      const q = currentQuestions[currentIndex];
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+
+      q.optionItems.forEach((optItem, i) => {
+        const theme = CUTE_PALETTE_BUTTONS[i % CUTE_PALETTE_BUTTONS.length];
+        const btn = document.createElement('button');
+        btn.className = `doodle-btn py-3 px-3 font-black text-base sm:text-lg ${theme.bg} ${theme.text} hover:brightness-105 active:brightness-95 flex items-center justify-center tracking-wide`;
+        
+        // Pilih nama mengikut bahasa aktif (BM atau EN)
+        const displayName = (currentLang === 'ms') ? optItem.name_ms : optItem.name_en;
+        btn.textContent = displayName;
+        btn.onclick = () => onSelectAnswer(optItem, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function onSelectAnswer(selectedItem, btnElement) {
+      if (isQuestionLocked) return;
+      isQuestionLocked = true; // Kunci butang serta-merta
+
+      const q = currentQuestions[currentIndex];
+      const feedbackBox = document.getElementById('feedback-box');
+      const card = document.getElementById('letter-card');
+      const allButtons = document.querySelectorAll('#choices-container button');
+      const t = I18N[currentLang];
+      const correctName = (currentLang === 'ms') ? q.correctItem.name_ms : q.correctItem.name_en;
+
+      if (selectedItem.letter === q.correctItem.letter) {
+        // === JAWAPAN TEPAT ===
+        score++;
+        document.getElementById('current-score').textContent = score;
+        playCorrectSound();
+        triggerConfetti(0.4);
+
+        // Maklum balas hijau/kuning ceria dengan ikon bintang doodle SVG
+        feedbackBox.className = "doodle-box h-11 mb-3 flex items-center justify-center gap-2 font-black text-xs sm:text-sm bg-citrus text-jet opacity-100";
+        feedbackBox.innerHTML = `
+          <svg class="w-4 h-4 flex-shrink-0 animate-bounce" viewBox="0 0 24 24" fill="#FF3EB5" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5 L14.8 8.2 L21 9.1 L16.5 13.4 L17.6 19.5 L12 16.5 L6.4 19.5 L7.5 13.4 L3 9.1 L9.2 8.2 Z" />
+          </svg>
+          <span>${t.feedbackCorrect}</span>
+        `;
+
+        card.classList.add('bounce-win');
+        btnElement.classList.add('ring-4', 'ring-magenta');
+
+        // Mara ke soalan seterusnya selepas 1 saat
+        setTimeout(() => {
+          advanceToNextQuestion();
+        }, 1100);
+
+      } else {
+        // === JAWAPAN SALAH (TERUS NEXT) ===
+        playWrongSound();
+
+        // Maklum balas salah dengan nama jawapan yang sebetulnya
+        const wrongMsg = t.feedbackWrong.replace('{ans}', correctName);
+        feedbackBox.className = "doodle-box h-11 mb-3 flex items-center justify-center gap-2 font-black text-xs sm:text-sm bg-magenta text-white opacity-100";
+        feedbackBox.innerHTML = `
+          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 7a5 5 0 1 0 5 5" />
+          </svg>
+          <span>${wrongMsg}</span>
+        `;
+
+        // Gegar kad soalan
+        card.classList.remove('shake-anim');
+        void card.offsetWidth;
+        card.classList.add('shake-anim');
+
+        // Tandakan butang salah
+        btnElement.classList.add('opacity-50', 'line-through');
+
+        // Tunjukkan jawapan yang betul
+        allButtons.forEach(btn => {
+          if (btn.textContent === correctName) {
+            btn.classList.add('ring-4', 'ring-citrus', 'scale-105');
+          }
+        });
+
+        // Terus mara ke soalan seterusnya secara automatik selepas 1.3 saat
+        setTimeout(() => {
+          advanceToNextQuestion();
+        }, 1300);
+      }
+    }
+
+    function advanceToNextQuestion() {
+      currentIndex++;
+      if (currentIndex < TOTAL_QUESTIONS) {
+        loadCurrentQuestion();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    function updateResultTexts() {
+      const t = I18N[currentLang];
+      const title = document.getElementById('result-title');
+      const subtitle = document.getElementById('result-subtitle');
+
+      if (score >= 9) {
+        title.textContent = t.resultHighTitle;
+        subtitle.textContent = t.resultHighSub;
+      } else if (score >= 6) {
+        title.textContent = t.resultMedTitle;
+        subtitle.textContent = t.resultMedSub;
+      } else {
+        title.textContent = t.resultLowTitle;
+        subtitle.textContent = t.resultLowSub;
+      }
+    }
+
+    function showResultScreen() {
+      const gameScreen = document.getElementById('screen-game');
+      gameScreen.classList.add('hidden');
+      gameScreen.classList.remove('flex');
+
+      const resultScreen = document.getElementById('screen-result');
+      resultScreen.classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = score;
+
+      const starsContainer = document.getElementById('star-rating');
+      const iconContainer = document.getElementById('result-icon-container');
+
+      updateResultTexts();
+
+      if (score >= 9) {
+        starsContainer.innerHTML = getDoodleStarSvg(true) + getDoodleStarSvg(true) + getDoodleStarSvg(true);
+        // Doodle Mahkota SVG
+        iconContainer.innerHTML = `
+          <svg class="w-12 h-12" viewBox="0 0 24 24" fill="#FFC93C" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18h18l-2-11-4.5 5.5L12 4l-2.5 8.5L5 7z" />
+            <line x1="2.5" y1="18.5" x2="21.5" y2="18.5" stroke-width="3" />
+            <circle cx="12" cy="4" r="1.3" fill="#111111"/>
+            <circle cx="5" cy="7" r="1.3" fill="#111111"/>
+            <circle cx="19" cy="7" r="1.3" fill="#111111"/>
+          </svg>
+        `;
+        triggerConfetti(1.2);
+      } else if (score >= 6) {
+        starsContainer.innerHTML = getDoodleStarSvg(true) + getDoodleStarSvg(true) + getDoodleStarSvg(false);
+        // Doodle Trofi SVG
+        iconContainer.innerHTML = `
+          <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h12v6c0 3.3-2.7 6-6 6s-6-2.7-6-6V3z" fill="#FFC93C" />
+            <path d="M6 5H3.5a2 2 0 0 0-2 2v1c0 2 1.5 3.5 3.5 3.5h1" />
+            <path d="M18 5h2.5a2 2 0 0 1 2 2v1c0 2-1.5 3.5-3.5 3.5h-1" />
+            <path d="M12 15v4" />
+            <path d="M8 20.5h8" stroke-width="3" />
+          </svg>
+        `;
+        triggerConfetti(0.5);
+      } else {
+        starsContainer.innerHTML = getDoodleStarSvg(true) + getDoodleStarSvg(false) + getDoodleStarSvg(false);
+        // Doodle Balon SVG
+        iconContainer.innerHTML = `
+          <svg class="w-11 h-11 text-magenta" viewBox="0 0 24 24" fill="currentColor" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C7.5 2 4 5.5 4 10c0 4.2 3.2 7.7 7.2 8l-.7 2.5h3l-.7-2.5c4-.3 7.2-3.8 7.2-8 0-4.5-3.5-8-8-8z"/>
+            <path d="M12 20.5c-.5 1-1.5 1.5-1.5 2.5s1 1 1 1" fill="none"/>
+            <ellipse cx="9" cy="7" rx="1.5" ry="3" fill="#ffffff" fill-opacity="0.6" stroke="none" transform="rotate(-25 9 7)"/>
+          </svg>
+        `;
+      }
+    }
+
+    function restartGame() {
+      playClickSound();
+      startGame();
+    }
+
+    /* ----------------------------------------------------
+       SISTEM KONFETI WARNA PALETTE RASMI
+       ---------------------------------------------------- */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerConfetti(multiplier = 0.5) {
+      const themeColors = ['#FF3EB5', '#FFC93C', '#D6C2FF', '#111111'];
+      const total = Math.floor(40 * multiplier);
+      
+      for (let i = 0; i < total; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -15,
+          w: Math.random() * 9 + 6,
+          h: Math.random() * 7 + 4,
+          color: themeColors[Math.floor(Math.random() * themeColors.length)],
+          vx: (Math.random() - 0.5) * 5,
+          vy: Math.random() * 3 + 2,
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 9
+        });
+      }
+
+      if (!confettiId) {
+        runConfetti();
+      }
+    }
+
+    function runConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotationSpeed;
+        p.vy += 0.06;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+
+        if (p.y > canvas.height) {
+          confettiParticles.splice(i, 1);
+        }
+      }
+
+      if (confettiParticles.length > 0) {
+        confettiId = requestAnimationFrame(runConfetti);
+      } else {
+        cancelAnimationFrame(confettiId);
+        confettiId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    window.onload = function() {
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
